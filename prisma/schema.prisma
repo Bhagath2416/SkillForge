@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  name      String
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  goals     Goal[]
+  sessions  Session[]
+  skills    Skill[]
+}
+
+model Skill {
+  id          String      @id @default(uuid())
+  name        String
+  category    String
+  color       String
+  icon        String
+  proficiency Proficiency
+  createdAt   DateTime    @default(now())
+  userId      String
+  goals       Goal[]
+  sessions    Session[]
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  duration  Int
+  notes     String?
+  date      DateTime
+  createdAt DateTime @default(now())
+  skillId   String
+  userId    String
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Goal {
+  id          String      @id @default(uuid())
+  targetLevel Proficiency
+  targetDate  DateTime
+  achieved    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  skillId     String
+  userId      String
+  skill       Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum Proficiency {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
