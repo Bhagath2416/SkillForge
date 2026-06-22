@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 
 // Import routes
 const authRoutes = require('./src/routes/auth');
@@ -24,7 +25,14 @@ app.use(cors({
 app.use(express.json());
 
 // API health/status route
-app.get('/', (req, res) => {
+// app.get('/', (req, res) => {
+//   res.json({
+//     status: 'online',
+//     message: 'SkillForge API is running successfully.',
+//     timestamp: new Date()
+//   });
+// });
+app.get('/api', (req, res) => {
   res.json({
     status: 'online',
     message: 'SkillForge API is running successfully.',
@@ -38,6 +46,13 @@ app.use('/api/skills', skillRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/goals', goalRoutes);
 app.use('/api/mentor', mentorRoutes);
+
+// Serve frontend build
+app.use(express.static(path.join(__dirname, 'frontend/dist')));
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'frontend/dist', 'index.html'));
+});
 
 // Handling 404 Not Found
 app.use((req, res, next) => {
