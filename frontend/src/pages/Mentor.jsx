@@ -91,16 +91,21 @@ const Mentor = () => {
         content: m.text
       }));
 
-      const response = await fetch('http://localhost:5000/api/mentor', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({
-          messages: historyPayload
-        })
-      });
+      // const response = await fetch('http://localhost:5000/api/mentor', {
+      const response = await fetch(
+        `${import.meta.env.MODE === 'development'
+          ? 'http://localhost:5000'
+          : 'https://skillforge-j6ja.onrender.com'}/api/mentor`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: JSON.stringify({
+            messages: historyPayload
+          })
+        });
 
       if (!response.ok) {
         throw new Error('Failed to stream response from backend.');
